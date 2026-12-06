@@ -71,7 +71,7 @@
       "about-section" : {
          "type" : "section",
          "title" : "",
-         "keys" : ["about-text", "website_btn"]
+         "keys" : ["about-text", "website_btn", "issue_btn", "donate_btn"]
       }
    
   },
@@ -276,12 +276,21 @@
     },
    "about-text": {
       "type" : "label",
-      "description" : "Semabe Theme Selector\n\nversion: 3.6"
+      "description" : "Semabe Theme Selector\n\nversion: 3.6.3"
    },
     "website_btn": {
         "type": "button",
         "description": "Website",
         "callback": "btn_website_pressed"
+    },
+    "issue_btn": {
+        "type": "button",
+        "description": "Report an issue",
+        "callback": "btn_issue_pressed"
+    },
+    "donate_btn": {
+        "type": "button",
+        "description": "Donate",
+        "callback": "btn_donate_pressed"
     }
 }
-

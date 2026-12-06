@@ -3,9 +3,9 @@
   "name": "Semabe Theme Selector",
   "description": "Facilitates the selection of a scheme.",
   "url": "https://github.com/sewbej/semabe",
-  "version": "3.6",
+  "version": "3.6.3",
   "author": "sewbej",
   "icon": "preferences-desktop-theme",
-  "cinnamon-version": ["6.4", "6.6"]
+  "cinnamon-version": ["6.4", "6.6", "6.8"]
 }
 

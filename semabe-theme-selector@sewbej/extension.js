@@ -244,6 +244,16 @@ class ThemeSelectorExtension {
         this.interfaceSettings.set_string("gtk-theme", path);
         new Gio.Settings({ schema: "org.cinnamon.theme" }).set_string("name", pathCinn);
 
+        const velocittyPath = `${GLib.get_home_dir()}/.local/share/cinnamon/extensions/${UUID}/Velocitty.py`;
+        try {
+            Gio.Subprocess.new(
+                ["python3", velocittyPath, this.color],
+                Gio.SubprocessFlags.NONE
+            );
+        } catch (e) {
+            global.logError("Error during Velocitty palette update: " + e);
+        }
+
         let proc = Gio.Subprocess.new(
             ["python3", scriptPath, path],
             Gio.SubprocessFlags.NONE
@@ -305,6 +315,12 @@ var Callbacks = {
     },
     btn_website_pressed: function () {
         Gio.app_info_launch_default_for_uri("https://www.cinnamon-look.org/p/2025684", null);
+    },
+    btn_issue_pressed: function () {
+        Gio.app_info_launch_default_for_uri("https://github.com/sewbej/semabe/issues", null);
+    },
+    btn_donate_pressed: function () {
+        Gio.app_info_launch_default_for_uri("https://ko-fi.com/sewbej", null);
     },
 };
 
