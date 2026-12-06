@@ -459,7 +459,6 @@ button {
     box-shadow: none; }
   button.osd {
     color: #dbdbdb;
-     
     background-color: mix(@theme_color2, @theme_color, 0.173);
     border-color: mix(@theme_color2, @theme_color, 0.11); }
     button.osd.image-button, headerbar button.osd.titlebutton,
@@ -471,7 +470,6 @@ button {
       color: mix(@theme_color2, @theme_color, 0.365); }
     button.osd:active, button.osd:checked {
       color: #dbdbdb;
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: alpha(@theme_color2, 0.15); }
     button.osd:disabled {
@@ -480,18 +478,15 @@ button {
       background-color: rgba(109, 109, 109, 0.25); }
   .osd button {
     color: #dbdbdb;
-     
     border-color: alpha(@theme_color2, 0.6);
     background-color: rgba(109, 109, 109, 0.4); }
     .osd button:hover {
       color: #dbdbdb;
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: rgba(127, 127, 127, 0.5); }
     .osd button:active, .osd button:checked {
       background-clip: padding-box;
       color: #dbdbdb;
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: alpha(@theme_color2, 0.15); }
     .osd button:disabled {
@@ -505,7 +500,6 @@ button {
       box-shadow: none; }
       .osd button.flat:hover {
         color: #dbdbdb;
-         
         border-color: alpha(@theme_color2, 0.6);
         background-color: rgba(127, 127, 127, 0.5); }
       .osd button.flat:disabled {
@@ -515,7 +509,6 @@ button {
         background-image: none; }
       .osd button.flat:active, .osd button.flat:checked {
         color: #dbdbdb;
-         
         border-color: alpha(@theme_color2, 0.6);
         background-color: alpha(@theme_color2, 0.15); }
   .osd .linked:not(.vertical):not(.path-bar) > button:hover:not(:checked):not(:active):not(:only-child), .osd .linked:not(.vertical):not(.path-bar) > button:hover:not(:checked):not(:active) + button:not(:checked):not(:active) {
@@ -626,12 +619,10 @@ button {
   background-color: mix(@theme_color2, @theme_color, 0.251); }
   .inline-toolbar toolbutton > button:hover {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: mix(@theme_color2, @theme_color, 0.141);
     background-color: mix(@theme_color2, @theme_color, 0.298); }
   .inline-toolbar toolbutton > button:active, .inline-toolbar toolbutton > button:checked {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: #0f0f0f;
     background-color: alpha(@theme_color2, 0.15); }
   .inline-toolbar toolbutton > button:disabled {
@@ -1314,7 +1305,6 @@ headerbar .linked:not(.vertical).path-bar > button {
   
   .primary-toolbar .linked:not(.vertical) entry + button:last-child, headerbar .linked:not(.vertical) entry + button:last-child {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: alpha(@theme_color2, 0.6);
     background-color: rgba(99, 99, 99, 0.4); }
     
@@ -1324,7 +1314,6 @@ headerbar .linked:not(.vertical).path-bar > button {
     .primary-toolbar .linked:not(.vertical) entry + button:last-child:active, headerbar .linked:not(.vertical) entry + button:last-child:active,
     .primary-toolbar .linked:not(.vertical) entry + button:last-child:checked, headerbar .linked:not(.vertical) entry + button:last-child:checked {
       color: rgba(255, 255, 255, 0.87);
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: alpha(@theme_color2, 0.15); }
     
@@ -1663,7 +1652,7 @@ menu,
     padding: 0px 0px;
     border-radius: 11px;
     background-color: transparent;
-    background-image: transparent;
+    /*background-image: transparent;*/
     box-shadow: 0 0 6px 1px alpha(@theme_color2, 0.4), 0 0 4px 4px alpha(@theme_color2, 0.2);}
   .csd.popup, tooltip.background.csd, .tooltip.background.csd {
     border-radius: 11px;
@@ -1825,7 +1814,7 @@ notebook {
     background-image: linear-gradient(to bottom, mix(@theme_color2, @theme_color, 0.223), mix(@theme_color2, @theme_color, 0.173)); }
   notebook.frame:backdrop, notebook > header:backdrop, notebook > stack:not(:only-child):backdrop {
     background-color: mix(@theme_color2, @theme_color, 0.173); }
-    /* button in headers */ }
+    /* button in headers */
     notebook > header.top {
       box-shadow: inset 0 -1px mix(@theme_color2, @theme_color, 0.141); }
     notebook > header.bottom {
@@ -2630,19 +2619,16 @@ row.activatable:selected.has-open-popup, row.activatable:selected:hover {
     border: none; }
   .app-notification button {
     color: #dbdbdb;
-     
     border-color: alpha(@theme_color2, 0.6);
     background-color: rgba(109, 109, 109, 0.4); }
     .app-notification button.flat {
       border-color: alpha(@theme_color, 0); }
     .app-notification button:hover {
       color: #dbdbdb;
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: rgba(127, 127, 127, 0.5); }
     .app-notification button:active, .app-notification button:checked {
       color: #dbdbdb;
-       
       border-color: alpha(@theme_color2, 0.6);
       background-color: alpha(@theme_color2, 0.15);
       background-clip: padding-box; }
@@ -2994,7 +2980,6 @@ colorswatch#add-color-button {
   background-color: mix(@theme_color2, @theme_color, 0.251); }
   colorswatch#add-color-button:hover {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: mix(@theme_color2, @theme_color, 0.141);
     background-color: mix(@theme_color2, @theme_color, 0.298); }
   colorswatch#add-color-button overlay {
@@ -3319,13 +3304,11 @@ filechooser placessidebar.sidebar list {
       .nautilus-window placessidebar.sidebar list row.sidebar-row:not(:selected) button.sidebar-button:hover,
       filechooser placessidebar.sidebar list row.sidebar-row:not(:selected) button.sidebar-button:hover {
         color: #dbdbdb;
-         
         border-color: alpha(@theme_color2, 0.6);
         background-color: rgba(127, 127, 127, 0.9); }
       .nautilus-window placessidebar.sidebar list row.sidebar-row:not(:selected) button.sidebar-button:active,
       filechooser placessidebar.sidebar list row.sidebar-row:not(:selected) button.sidebar-button:active {
         color: rgba(255, 255, 255, 0.87);
-         
         border-color: #0f0f0f;
         background-color: alpha(@theme_color2, 0.15); }
       .nautilus-window placessidebar.sidebar list row.sidebar-row:not(:selected) button.sidebar-button:not(:hover):not(:active) > image,
@@ -3425,7 +3408,7 @@ NautilusListView .view, NautilusListView iconview {
    .nemo-window .sidebar .view:not(:hover):not(:selected):backdrop {
       border-radius: 18px;
       background-color: mix(@theme_color2, @theme_color, 0.129);
-       color: rgba(255, 255, 255, 0.7);  }
+       color: rgba(255, 255, 255, 0.7); }
     .nemo-window .sidebar .frame, .nautilus-window .sidebar .frame, filechooser .frame {
       border-radius: 0;
       border-top: 0;
@@ -4040,12 +4023,10 @@ EvWindow .content-view .view:focus:selected {
   background-color: mix(@theme_color2, @theme_color, 0.251); }
   #content_frame button:hover {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: mix(@theme_color2, @theme_color, 0.141);
     background-color: mix(@theme_color2, @theme_color, 0.298); }
   #content_frame button:active, #content_frame button:checked {
     color: rgba(255, 255, 255, 0.87);
-     
     border-color: #0f0f0f;
     background-color: alpha(@theme_color2, 0.15); }
   #content_frame button:disabled {
@@ -4073,12 +4054,10 @@ EvWindow .content-view .view:focus:selected {
   background-color: rgba(109, 109, 109, 0.4); }
   #buttonbox_frame button:hover {
     color: #dbdbdb;
-     
     border-color: alpha(@theme_color2, 0.6);
     background-color: rgba(127, 127, 127, 0.5); }
   #buttonbox_frame button:active, #buttonbox_frame button:checked {
     color: #dbdbdb;
-     
     border-color: alpha(@theme_color2, 0.6);
     background-color: alpha(@theme_color2, 0.15); }
   #buttonbox_frame button:disabled {
