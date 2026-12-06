@@ -10,6 +10,8 @@
       "title": "Settings",
       "sections": [
         "section-general",
+        "section-general2",
+        "section-general3",
         "section-menus",
         "section-notifications"
       ]
@@ -25,8 +27,23 @@
       "type": "section",
       "title": "Enable settings",
       "keys": [
-        "backgd-blur-menus",
+        "backgd-blur-menus"
+      ]
+    },
+    "section-general2": {
+      "type": "section",
+      "title": "",
+      "keys": [
         "backgd-blur-notifications"
+      ]
+    },
+    "section-general3": {
+      "type": "section",
+      "title": "",
+      "dependency": "backgd-blur-menus",
+      "keys": [
+        "backgd-blur-panels",
+        "panels-description"
       ]
     },
     "section-menus": {
@@ -36,7 +53,8 @@
       "keys": [
         "surface-style-menus",
         "light-refraction-menus",
-        "backgd-blur-strength-menus"
+        "backgd-blur-strength-menus",
+        "margin-popup-menus"
       ]
     },
     "section-notifications": {
@@ -54,7 +72,9 @@
       "title": "Information",
       "keys": [
         "about-label",
-        "website_btn"
+        "website_btn",
+        "issue_btn",
+        "donate_btn"
       ]
     }
   },
@@ -62,6 +82,16 @@
     "type": "switch",
     "default": true,
     "description": "Popup menus"
+  },
+  "backgd-blur-panels": {
+    "type": "switch",
+    "default": false,
+    "description": "Match the panels surface style to the popup menus"
+  },
+  "panels-description": {
+    "type": "label",
+    "dependency" : "backgd-blur-panels",
+    "description": "The applets “Grouped window list” and “Workspace switcher” have an issue with this option enabled. Install the modified versions (included in the archive). "
   },
   "backgd-blur-notifications": {
     "type": "switch",
@@ -75,7 +105,9 @@
     "options": {
       "current theme": "disabled",
       "glass pane": "pane",
-      "tempered glass": "tempered"
+      "plexiglass": "plexi",
+      "tempered glass": "tempered",
+      "oxygen": "oxygen"
     }
   },
   "surface-style-notifications": {
@@ -85,7 +117,9 @@
     "options": {
       "current theme": "disabled",
       "glass pane": "pane",
-      "tempered glass": "tempered"
+      "plexiglass": "plexi",
+      "tempered glass": "tempered",
+      "oxygen": "oxygen"
     }
   },
   "backgd-blur-strength-menus": {
@@ -95,6 +129,14 @@
     "max": 24,
     "step": 1,
     "description": "Blur strength"
+  },
+  "margin-popup-menus": {
+    "type": "scale",
+    "default": 6,
+    "min": 0,
+    "max": 24,
+    "step": 1,
+    "description": "Margin"
   },
   "light-refraction-menus": {
     "type": "combobox",
@@ -109,7 +151,7 @@
       "frozen 2": "frozen2.webp",
       "ice": "ice.webp",
       "underwater": "underwater.webp",
-      "mozaika": "mozaika.webp",
+      "mosaic": "mosaic.webp",
       "crystal": "crystal.webp",
       "glass brick": "glass_brick.webp",
       "squares": "squares.webp",
@@ -153,7 +195,7 @@
       "frozen 2": "frozen2.webp",
       "ice": "ice.webp",
       "underwater": "underwater.webp",
-      "mozaika": "mozaika.webp",
+      "mosaic": "mosaic.webp",
       "crystal": "crystal.webp",
       "glass brick": "glass_brick.webp",
       "squares": "squares.webp",
@@ -178,11 +220,21 @@
   },
   "about-label": {
     "type": "label",
-    "description": "Semabe Theme Blur\n\nversion: 1.1"
+    "description": "Semabe Theme Blur\n\nversion: 1.5"
   },
   "website_btn": {
     "type": "button",
     "description": "Website",
     "callback": "btn_website_pressed"
-  }
+  },
+    "issue_btn": {
+        "type": "button",
+        "description": "Report an issue",
+        "callback": "btn_issue_pressed"
+    },
+    "donate_btn": {
+        "type": "button",
+        "description": "Donate",
+        "callback": "btn_donate_pressed"
+    }
 }
