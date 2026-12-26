@@ -8,7 +8,8 @@ const PopupMenu = imports.ui.popupMenu;
 const Settings = imports.ui.settings;
 const Clutter = imports.gi.Clutter;
 
-const refresh_rate = 32; // Blur refresh rate (milliseconds)
+const STYLE_DELAY_MS = 20;   // Lets a newly added menu actor finish its initial allocation
+const CLOSE_CLEANUP_MS = 300; // Matches the menu close animation
 
 const THEME_MAP = {
     'Semabe Azure': 'azure',
@@ -30,6 +31,8 @@ class SemabeGlassDesigner {
 
         // IDs of all active GLib timers, cleaned up in destroy()
         this._sources = new Set();
+        // Pending one-shot redraws, keyed by actor
+        this._redrawSources = new Map();
 
         this._settings = new Settings.ExtensionSettings(this, metadata.uuid);
 
@@ -77,20 +80,49 @@ class SemabeGlassDesigner {
             GLib.source_remove(id);
     }
 
-    // Blur redraw loop; tick() returns true to keep it running
-    _startRedraw(obj, key, priority, tick) {
-        this._removeSource(obj[key]);
-        obj[key] = this._addSource(priority, refresh_rate, () => {
-            if (tick())
-                return GLib.SOURCE_CONTINUE;
-            obj[key] = 0;
+    // Coalesces redraw requests into a single idle callback per actor.
+    // A periodic blur refresh loop is deliberately avoided: in Cinnamon 6.8
+    // repainting a blurred actor every frame leaks the temporary blur
+    // surface, so an expanded submenu (larger blurred area) can allocate
+    // gigabytes within seconds while it is left open.
+    _requestRedraw(actor) {
+        if (!this._isAlive(actor) || this._redrawSources.has(actor)) return;
+
+        let id = 0;
+        id = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            if (this._redrawSources.get(actor) === id)
+                this._redrawSources.delete(actor);
+            this._sources.delete(id);
+
+            if (!this._isAlive(actor) || !actor.visible) return GLib.SOURCE_REMOVE;
+            try {
+                if (typeof actor.get_stage === 'function' && !actor.get_stage())
+                    return GLib.SOURCE_REMOVE;
+                actor.queue_redraw();
+            } catch (e) {
+                // Actor was disposed between the checks
+            }
             return GLib.SOURCE_REMOVE;
         });
+        this._sources.add(id);
+        this._redrawSources.set(actor, id);
     }
 
-    _stopRedraw(obj, key) {
-        this._removeSource(obj[key]);
-        obj[key] = 0;
+    _disconnectStyleHandler(actor) {
+        if (!actor || !actor._semabeStyleNotifyId) return;
+        try {
+            actor.disconnect(actor._semabeStyleNotifyId);
+        } catch (e) {
+            // Actor or handler is already gone
+        }
+        actor._semabeStyleNotifyId = 0;
+    }
+
+    _clearMenuStyle(actor) {
+        if (!this._isAlive(actor)) return;
+        this._disconnectStyleHandler(actor);
+        this._removeStylerClassesOnly(actor);
+        actor.set_style(null);
     }
 
     _isAlive(actor) {
@@ -289,43 +321,42 @@ class SemabeGlassDesigner {
     _patchAllMenus() {
         if (this._uiGroupSignalId) return;
         this._uiGroupSignalId = Main.uiGroup.connect('actor-added', (container, actor) => {
-            if (this._isMenuActor(actor)) {
-                this._addSource(GLib.PRIORITY_DEFAULT, 20, () => {
-                    this._styleGenericMenu(actor);
-                    return GLib.SOURCE_REMOVE;
-                });
-            }
+            if (!this._isMenuActor(actor)) return;
+            this._addSource(GLib.PRIORITY_DEFAULT, STYLE_DELAY_MS, () => {
+                this._styleGenericMenu(actor);
+                return GLib.SOURCE_REMOVE;
+            });
         });
+    }
+
+    _applyMenuInlineStyle(actor, withMargin) {
+        if (!this._isAlive(actor)) return;
+        let style = `
+            background-blur: ${this.bgBlurStrengthMenus}px;
+            background-bumpmap: ${this._bumpmap(this.lightRefractionMenus)};
+        `;
+        if (withMargin)
+            style += `margin: ${this.marginPopupMenus}px;`;
+        actor.set_style(style);
     }
 
     _styleGenericMenu(actor) {
         if (!this._isAlive(actor)) return;
 
-        let applyStyles = () => {
-            if (!this._isAlive(actor)) return;
+        this._applyColorClassMenus(actor, 'semabe-blur-popup');
+        this._applyMenuInlineStyle(actor, false);
+
+        // Re-apply if something else clears the inline style (one handler per actor)
+        this._disconnectStyleHandler(actor);
+        actor._semabeStyleNotifyId = actor.connect('notify::style', () => {
+            if (!this._isAlive(actor) || !actor.visible || actor.get_style()) return;
+            if (!this.backgdBlurMenus) return;
             this._applyColorClassMenus(actor, 'semabe-blur-popup');
-            actor.set_style(`
-                background-blur: ${this.bgBlurStrengthMenus}px;
-                background-bumpmap: ${this._bumpmap(this.lightRefractionMenus)};
-            `);
-        };
-
-        applyStyles();
-
-        // Re-apply if something else clears the inline style
-        actor.connect('notify::style', () => {
-            if (actor && actor.visible && !actor.get_style()) {
-                applyStyles();
-            }
+            this._applyMenuInlineStyle(actor, false);
         });
 
-        this._startRedraw(actor, '_genericBlurId', GLib.PRIORITY_DEFAULT, () => {
-            if (this._isAlive(actor) && actor.visible) {
-                actor.queue_redraw();
-                return true;
-            }
-            return false;
-        });
+        // One delayed redraw after the actor is allocated; no continuous repaint
+        this._requestRedraw(actor);
     }
 
     _unpatchAllMenus() {
@@ -334,11 +365,8 @@ class SemabeGlassDesigner {
             this._uiGroupSignalId = 0;
         }
         Main.uiGroup.get_children().forEach(actor => {
-            if (this._isMenuActor(actor)) {
-                this._stopRedraw(actor, '_genericBlurId');
-                actor.set_style(null);
-                this._removeStylerClassesOnly(actor);
-            }
+            if (this._isMenuActor(actor))
+                this._clearMenuStyle(actor);
         });
     }
 
@@ -352,43 +380,42 @@ class SemabeGlassDesigner {
             // The open animation is disabled on purpose: with it, the first menu
             // opening crashes Cinnamon 6.8 (SIGABRT) while the inline style is applied.
             self._origPopupMenuOpen.call(this, false);
+
+            // Cancel a pending close cleanup if the menu is reopened quickly
+            if (this._semabeCloseTimerId) {
+                self._removeSource(this._semabeCloseTimerId);
+                this._semabeCloseTimerId = 0;
+            }
+
             self._applyColorClassMenus(this.actor, 'semabe-blur-popup');
-            this.actor.set_style(`
-                background-blur: ${self.bgBlurStrengthMenus}px;
-                background-bumpmap: ${self._bumpmap(self.lightRefractionMenus)};
-                margin: ${self.marginPopupMenus}px;
-            `);
+            self._applyMenuInlineStyle(this.actor, true);
 
             // Sub-pixel offset of the menu and its inner box (cancel each other out)
             this.actor.set_translation(0.6, 0, 0.6);
             if (this.box) this.box.set_translation(-0.6, 0, -0.6);
 
-            self._startRedraw(this, '_menuBlurRedrawId', GLib.PRIORITY_DEFAULT, () => {
-                if (this.isOpen && this.actor) {
-                    this.actor.queue_redraw();
-                    return true;
-                }
-                return false;
-            });
+            // The menu repaints naturally when its contents or submenus change.
+            // Do not keep forcing redraws while it is open.
+            self._requestRedraw(this.actor);
         };
 
         PopupMenu.PopupMenu.prototype.close = function(animate) {
+            if (this._semabeCloseTimerId) {
+                self._removeSource(this._semabeCloseTimerId);
+                this._semabeCloseTimerId = 0;
+            }
+
             if (!animate) {
-                if (this.actor) {
-                    self._removeStylerClassesOnly(this.actor);
-                    this.actor.set_style(null);
-                }
+                self._clearMenuStyle(this.actor);
             } else {
                 // Wait for the close animation to finish before clearing the style
-                self._addSource(GLib.PRIORITY_DEFAULT, 300, () => {
-                    if (this.actor && !this.isOpen) {
-                        self._removeStylerClassesOnly(this.actor);
-                        this.actor.set_style(null);
-                    }
+                this._semabeCloseTimerId = self._addSource(GLib.PRIORITY_DEFAULT, CLOSE_CLEANUP_MS, () => {
+                    this._semabeCloseTimerId = 0;
+                    if (!this.isOpen)
+                        self._clearMenuStyle(this.actor);
                     return GLib.SOURCE_REMOVE;
                 });
             }
-            self._stopRedraw(this, '_menuBlurRedrawId');
             self._origPopupMenuClose.call(this, animate);
         };
     }
@@ -434,14 +461,9 @@ class SemabeGlassDesigner {
             return GLib.SOURCE_REMOVE;
         });
 
-        // Redraw only visible notifications; the loop ends when the actor leaves the stage
-        this._startRedraw(actor, '_notifyRefreshId', GLib.PRIORITY_LOW, () => {
-            if (!this._isAlive(actor) || !actor.get_stage())
-                return false;
-            if (actor.visible)
-                actor.queue_redraw();
-            return true;
-        });
+        // One redraw is enough for the blur to pick up its new content; a
+        // continuous repaint loop leaks blur surfaces on Cinnamon 6.8.
+        this._requestRedraw(actor);
     }
 
     _unpatchNotifications() {
@@ -474,7 +496,9 @@ class SemabeGlassDesigner {
                 actor.set_style(null);
         });
 
-        // Stop all remaining timers, including those no longer referenced by any actor
+        // Stop all remaining timers and idle redraws
+        Array.from(this._redrawSources.values()).forEach(id => this._removeSource(id));
+        this._redrawSources.clear();
         Array.from(this._sources).forEach(id => this._removeSource(id));
 
         this._settings.finalize();
