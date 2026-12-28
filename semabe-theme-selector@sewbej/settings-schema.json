@@ -276,7 +276,7 @@
     },
    "about-text": {
       "type" : "label",
-      "description" : "Semabe Theme Selector\n\nversion: 3.6.3"
+      "description" : "Semabe Theme Selector\n\nversion: 3.6.5"
    },
     "website_btn": {
         "type": "button",
