@@ -136,7 +136,7 @@
     "min": 0,
     "max": 24,
     "step": 1,
-    "description": "Margin"
+    "description": "Gap between the menu and the panel"
   },
   "light-refraction-menus": {
     "type": "combobox",
@@ -190,6 +190,7 @@
       "no refraction": "none",
       "frost": "frost.webp",
       "frost 2": "frost2.webp",
+      "frost 3": "frost3.webp",
       "black ice": "black_ice.webp",
       "frozen": "frozen.webp",
       "frozen 2": "frozen2.webp",
@@ -220,7 +221,7 @@
   },
   "about-label": {
     "type": "label",
-    "description": "Semabe Theme Blur\n\nversion: 1.5"
+    "description": "Semabe Theme Blur\n\nversion: 1.5.1"
   },
   "website_btn": {
     "type": "button",

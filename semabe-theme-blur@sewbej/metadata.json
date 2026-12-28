@@ -4,7 +4,7 @@
     "description": "Adds blur to semi-transparent pop-up windows.",
     "url": "https://github.com/sewbej/semabe",
     "cinnamon-version": [ "6.0", "6.6", "6.8" ],
-    "version": "1.5",
+    "version": "1.5.1",
     "author": "sewbej",
     "icon": "preferences-desktop-theme"
 }

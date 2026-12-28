@@ -43,6 +43,12 @@ class SemabeGlassDesigner {
             this._updateColorClassesOnExisting();
         });
 
+        // Menu actors being redrawn (actor -> 'destroy' handler ID), one shared timer
+        this._redrawActors = new Map();
+        this._redrawId = 0;
+        // Generic menu actors with connected signals (actor -> handler IDs)
+        this._genericActors = new Map();
+
         this._uiGroupSignalId = 0;
         this._origPopupMenuOpen = null;
         this._origPopupMenuClose = null;
@@ -91,6 +97,33 @@ class SemabeGlassDesigner {
     _stopRedraw(obj, key) {
         this._removeSource(obj[key]);
         obj[key] = 0;
+    }
+
+    // One redraw loop for all open menus; an actor can be registered only once
+    _watchMenu(actor) {
+        if (!this._redrawActors.has(actor))
+            this._redrawActors.set(actor, actor.connect('destroy', () => this._redrawActors.delete(actor)));
+
+        if (this._redrawId) return;
+        this._redrawId = this._addSource(GLib.PRIORITY_DEFAULT, refresh_rate, () => {
+            this._redrawActors.forEach((id, menu) => {
+                if (menu.mapped)
+                    menu.queue_redraw();
+                else
+                    this._unwatchMenu(menu);
+            });
+            if (this._redrawActors.size > 0)
+                return GLib.SOURCE_CONTINUE;
+            this._redrawId = 0;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _unwatchMenu(actor) {
+        let id = this._redrawActors.get(actor);
+        if (id === undefined) return;
+        this._redrawActors.delete(actor);
+        actor.disconnect(id);
     }
 
     _isAlive(actor) {
@@ -312,20 +345,23 @@ class SemabeGlassDesigner {
 
         applyStyles();
 
-        // Re-apply if something else clears the inline style
-        actor.connect('notify::style', () => {
-            if (actor && actor.visible && !actor.get_style()) {
-                applyStyles();
-            }
-        });
+        if (!this._genericActors.has(actor)) {
+            this._genericActors.set(actor, [
+                // Re-apply if something else clears the inline style
+                actor.connect('notify::style', () => {
+                    if (actor.visible && !actor.get_style())
+                        applyStyles();
+                }),
+                actor.connect('notify::mapped', () => {
+                    if (actor.mapped)
+                        this._watchMenu(actor);
+                }),
+                actor.connect('destroy', () => this._genericActors.delete(actor))
+            ]);
+        }
 
-        this._startRedraw(actor, '_genericBlurId', GLib.PRIORITY_DEFAULT, () => {
-            if (this._isAlive(actor) && actor.visible) {
-                actor.queue_redraw();
-                return true;
-            }
-            return false;
-        });
+        if (actor.mapped)
+            this._watchMenu(actor);
     }
 
     _unpatchAllMenus() {
@@ -333,9 +369,13 @@ class SemabeGlassDesigner {
             Main.uiGroup.disconnect(this._uiGroupSignalId);
             this._uiGroupSignalId = 0;
         }
+
+        this._genericActors.forEach((ids, actor) => ids.forEach(id => actor.disconnect(id)));
+        this._genericActors.clear();
+        Array.from(this._redrawActors.keys()).forEach(actor => this._unwatchMenu(actor));
+
         Main.uiGroup.get_children().forEach(actor => {
             if (this._isMenuActor(actor)) {
-                this._stopRedraw(actor, '_genericBlurId');
                 actor.set_style(null);
                 this._removeStylerClassesOnly(actor);
             }
@@ -363,13 +403,7 @@ class SemabeGlassDesigner {
             this.actor.set_translation(0.6, 0, 0.6);
             if (this.box) this.box.set_translation(-0.6, 0, -0.6);
 
-            self._startRedraw(this, '_menuBlurRedrawId', GLib.PRIORITY_DEFAULT, () => {
-                if (this.isOpen && this.actor) {
-                    this.actor.queue_redraw();
-                    return true;
-                }
-                return false;
-            });
+            self._watchMenu(this.actor);
         };
 
         PopupMenu.PopupMenu.prototype.close = function(animate) {
@@ -388,7 +422,6 @@ class SemabeGlassDesigner {
                     return GLib.SOURCE_REMOVE;
                 });
             }
-            self._stopRedraw(this, '_menuBlurRedrawId');
             self._origPopupMenuClose.call(this, animate);
         };
     }
