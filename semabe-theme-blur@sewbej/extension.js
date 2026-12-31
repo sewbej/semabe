@@ -400,8 +400,8 @@ class SemabeGlassDesigner {
             `);
 
             // Sub-pixel offset of the menu and its inner box (cancel each other out)
-            this.actor.set_translation(0.6, 0, 0.6);
-            if (this.box) this.box.set_translation(-0.6, 0, -0.6);
+            this.actor.set_translation(0.99, 0.99, 0);
+            if (this.box) this.box.set_translation(-0.99, -0.99, 0);
 
             self._watchMenu(this.actor);
         };
@@ -424,12 +424,30 @@ class SemabeGlassDesigner {
             }
             self._origPopupMenuClose.call(this, animate);
         };
+        // Cinnamon 6.8: an instant submenu expand in a bottom-panel menu crashes the shell,
+        // so the expansion is always animated.
+        this._origSubMenuOpen = PopupMenu.PopupSubMenu.prototype.open;
+        PopupMenu.PopupSubMenu.prototype.open = function(animate) {
+            if (this.isOpen) return;
+            self._origSubMenuOpen.call(this, false);
+        
+            let [, height] = this.actor.get_preferred_height(-1);
+            this.actor.height = 0;
+            this.actor.ease({
+                height: height,
+                duration: 200,
+                animationRequired: true,
+                onComplete: () => this.actor.set_height(-1)
+            });
+        };
     }
 
     _unpatchPopupMenu() {
         if (this._origPopupMenuOpen) {
             PopupMenu.PopupMenu.prototype.open = this._origPopupMenuOpen;
             PopupMenu.PopupMenu.prototype.close = this._origPopupMenuClose;
+            PopupMenu.PopupSubMenu.prototype.open = this._origSubMenuOpen;
+            this._origSubMenuOpen = null;
             this._origPopupMenuOpen = null;
             this._origPopupMenuClose = null;
         }
